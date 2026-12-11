@@ -1,0 +1,98 @@
+erDiagram
+    CUSTOMERS ||--o{ ADDRESSES : "имеет"
+    CUSTOMERS ||--o{ ORDERS : "оформляет"
+    CUSTOMERS ||--o{ REVIEWS : "пишет"
+    ADDRESSES ||--o{ ORDERS : "доставка на"
+    ORDERS ||--|{ ORDER_ITEMS : "содержит"
+    ORDERS ||--o| PAYMENTS : "оплачивается"
+    BOOKS ||--o{ ORDER_ITEMS : "входит в"
+    BOOKS ||--o{ REVIEWS : "получает"
+    BOOKS ||--|{ BOOK_AUTHORS : "написана"
+    AUTHORS ||--o{ BOOK_AUTHORS : "пишет"
+    CATEGORIES ||--o{ BOOKS : "включает"
+    CATEGORIES |o--o{ CATEGORIES : "родитель"
+    PUBLISHERS ||--o{ BOOKS : "издаёт"
+
+    CUSTOMERS {
+        int customer_id PK
+        varchar first_name
+        varchar last_name
+        varchar email UK
+        varchar phone UK
+        date birth_date
+        timestamp registered_at
+    }
+    ADDRESSES {
+        int address_id PK
+        int customer_id FK
+        varchar city
+        varchar street
+        varchar house
+        varchar apartment
+        char postal_code
+        boolean is_default
+    }
+    CATEGORIES {
+        int category_id PK
+        varchar name UK
+        int parent_category_id FK
+    }
+    PUBLISHERS {
+        int publisher_id PK
+        varchar name UK
+        varchar country
+        varchar website
+    }
+    AUTHORS {
+        int author_id PK
+        varchar first_name
+        varchar last_name
+        smallint birth_year
+        varchar country
+    }
+    BOOKS {
+        int book_id PK
+        varchar isbn UK
+        varchar title
+        int category_id FK
+        int publisher_id FK
+        smallint publish_year
+        smallint pages
+        numeric price
+        int stock_quantity
+    }
+    BOOK_AUTHORS {
+        int book_id PK,FK
+        int author_id PK,FK
+        smallint author_order
+    }
+    ORDERS {
+        int order_id PK
+        int customer_id FK
+        int address_id FK
+        timestamp order_date
+        varchar status
+    }
+    ORDER_ITEMS {
+        int order_id PK,FK
+        int book_id PK,FK
+        int quantity
+        numeric unit_price
+        numeric discount
+    }
+    PAYMENTS {
+        int payment_id PK
+        int order_id FK,UK
+        numeric amount
+        varchar method
+        varchar status
+        timestamp paid_at
+    }
+    REVIEWS {
+        int review_id PK
+        int book_id FK
+        int customer_id FK
+        smallint rating
+        text comment
+        timestamp created_at
+    }

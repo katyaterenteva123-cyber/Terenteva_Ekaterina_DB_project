@@ -1,0 +1,102 @@
+// ER-диаграмма для dbdiagram.io — вставьте этот текст на https://dbdiagram.io/d
+Project bookstore {
+  database_type: 'PostgreSQL'
+  Note: 'Книжный интернет-магазин (модель в 3НФ)'
+}
+
+Table customers {
+  customer_id serial [pk]
+  first_name varchar(50) [not null]
+  last_name varchar(50) [not null]
+  email varchar(100) [not null, unique]
+  phone varchar(20) [unique]
+  birth_date date
+  registered_at timestamp [not null, default: `now()`]
+}
+
+Table addresses {
+  address_id serial [pk]
+  customer_id int [not null, ref: > customers.customer_id]
+  city varchar(60) [not null]
+  street varchar(120) [not null]
+  house varchar(10) [not null]
+  apartment varchar(10)
+  postal_code char(6) [not null]
+  is_default boolean [not null, default: false]
+}
+
+Table categories {
+  category_id serial [pk]
+  name varchar(80) [not null, unique]
+  parent_category_id int [ref: > categories.category_id]
+}
+
+Table publishers {
+  publisher_id serial [pk]
+  name varchar(100) [not null, unique]
+  country varchar(60) [not null]
+  website varchar(120)
+}
+
+Table authors {
+  author_id serial [pk]
+  first_name varchar(50) [not null]
+  last_name varchar(50) [not null]
+  birth_year smallint
+  country varchar(60)
+}
+
+Table books {
+  book_id serial [pk]
+  isbn varchar(17) [not null, unique]
+  title varchar(200) [not null]
+  category_id int [not null, ref: > categories.category_id]
+  publisher_id int [not null, ref: > publishers.publisher_id]
+  publish_year smallint [not null]
+  pages smallint
+  price numeric(10,2) [not null, note: 'CHECK > 0']
+  stock_quantity int [not null, default: 0]
+}
+
+Table book_authors {
+  book_id int [ref: > books.book_id]
+  author_id int [ref: > authors.author_id]
+  author_order smallint [not null, default: 1]
+  indexes { (book_id, author_id) [pk] }
+}
+
+Table orders {
+  order_id serial [pk]
+  customer_id int [not null, ref: > customers.customer_id]
+  address_id int [not null, ref: > addresses.address_id]
+  order_date timestamp [not null]
+  status varchar(20) [not null, note: 'new/paid/shipped/delivered/cancelled']
+}
+
+Table order_items {
+  order_id int [ref: > orders.order_id]
+  book_id int [ref: > books.book_id]
+  quantity int [not null]
+  unit_price numeric(10,2) [not null]
+  discount numeric(4,2) [not null, default: 0]
+  indexes { (order_id, book_id) [pk] }
+}
+
+Table payments {
+  payment_id serial [pk]
+  order_id int [not null, unique, ref: - orders.order_id]
+  amount numeric(12,2) [not null]
+  method varchar(20) [not null]
+  status varchar(20) [not null]
+  paid_at timestamp
+}
+
+Table reviews {
+  review_id serial [pk]
+  book_id int [not null, ref: > books.book_id]
+  customer_id int [not null, ref: > customers.customer_id]
+  rating smallint [not null, note: '1..5']
+  comment text
+  created_at timestamp [not null]
+  indexes { (book_id, customer_id) [unique] }
+}

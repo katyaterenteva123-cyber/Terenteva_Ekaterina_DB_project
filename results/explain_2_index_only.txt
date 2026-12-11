@@ -1,0 +1,57 @@
+                                                                                        QUERY PLAN                                                                                         
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=5576.77..5576.82 rows=20 width=251) (actual time=38.861..38.875 rows=20 loops=1)
+   Buffers: shared hit=2050 read=4
+   ->  Sort  (cost=5576.77..5586.67 rows=3960 width=251) (actual time=38.859..38.870 rows=20 loops=1)
+         Sort Key: o.order_date DESC
+         Sort Method: top-N heapsort  Memory: 33kB
+         Buffers: shared hit=2050 read=4
+         ->  HashAggregate  (cost=5382.30..5471.40 rows=3960 width=251) (actual time=37.245..38.233 rows=1622 loops=1)
+               Group Key: o.order_id, c.first_name, c.last_name, c.email, a.city, p.method, p.status, p.paid_at
+               Batches: 1  Memory Usage: 1241kB
+               Buffers: shared hit=2047 read=4
+               ->  Hash Join  (cost=2179.52..5233.80 rows=3960 width=120) (actual time=14.528..33.685 rows=4077 loops=1)
+                     Hash Cond: (oi.order_id = o.order_id)
+                     Buffers: shared hit=2047 read=4
+                     ->  Seq Scan on order_items oi  (cost=0.00..2452.95 rows=149795 width=21) (actual time=0.004..7.906 rows=149795 loops=1)
+                           Buffers: shared hit=955
+                     ->  Hash  (cost=2159.69..2159.69 rows=1586 width=103) (actual time=14.508..14.518 rows=1622 loops=1)
+                           Buckets: 2048  Batches: 1  Memory Usage: 249kB
+                           Buffers: shared hit=1092 read=4
+                           ->  Hash Join  (cost=956.29..2159.69 rows=1586 width=103) (actual time=3.934..13.816 rows=1622 loops=1)
+                                 Hash Cond: (o.address_id = a.address_id)
+                                 Buffers: shared hit=1092 read=4
+                                 ->  Hash Join  (cost=743.66..1942.91 rows=1586 width=88) (actual time=2.798..11.874 rows=1622 loops=1)
+                                       Hash Cond: (o.customer_id = c.customer_id)
+                                       Buffers: shared hit=1020 read=4
+                                       ->  Hash Right Join  (cost=567.16..1762.24 rows=1586 width=50) (actual time=1.424..9.840 rows=1622 loops=1)
+                                             Hash Cond: (p.order_id = o.order_id)
+                                             Buffers: shared hit=956 read=4
+                                             ->  Seq Scan on payments p  (cost=0.00..1045.56 rows=56956 width=26) (actual time=0.004..3.277 rows=56956 loops=1)
+                                                   Buffers: shared hit=476
+                                             ->  Hash  (cost=547.34..547.34 rows=1586 width=28) (actual time=1.401..1.403 rows=1622 loops=1)
+                                                   Buckets: 2048  Batches: 1  Memory Usage: 122kB
+                                                   Buffers: shared hit=480 read=4
+                                                   ->  Bitmap Heap Scan on orders o  (cost=36.55..547.34 rows=1586 width=28) (actual time=0.275..1.164 rows=1622 loops=1)
+                                                         Recheck Cond: ((order_date >= '2025-12-01'::date) AND (order_date < '2026-01-01'::date))
+                                                         Heap Blocks: exact=475
+                                                         Buffers: shared hit=480 read=4
+                                                         ->  Bitmap Index Scan on idx_orders_order_date  (cost=0.00..36.15 rows=1586 width=0) (actual time=0.227..0.228 rows=1622 loops=1)
+                                                               Index Cond: ((order_date >= '2025-12-01'::date) AND (order_date < '2026-01-01'::date))
+                                                               Buffers: shared hit=5 read=4
+                                       ->  Hash  (cost=114.00..114.00 rows=5000 width=46) (actual time=1.340..1.342 rows=5000 loops=1)
+                                             Buckets: 8192  Batches: 1  Memory Usage: 461kB
+                                             Buffers: shared hit=64
+                                             ->  Seq Scan on customers c  (cost=0.00..114.00 rows=5000 width=46) (actual time=0.004..0.380 rows=5000 loops=1)
+                                                   Buffers: shared hit=64
+                                 ->  Hash  (cost=134.50..134.50 rows=6250 width=23) (actual time=1.110..1.112 rows=6250 loops=1)
+                                       Buckets: 8192  Batches: 1  Memory Usage: 418kB
+                                       Buffers: shared hit=72
+                                       ->  Seq Scan on addresses a  (cost=0.00..134.50 rows=6250 width=23) (actual time=0.003..0.426 rows=6250 loops=1)
+                                             Buffers: shared hit=72
+ Planning:
+   Buffers: shared hit=442
+ Planning Time: 1.879 ms
+ Execution Time: 39.280 ms
+(53 rows)
+

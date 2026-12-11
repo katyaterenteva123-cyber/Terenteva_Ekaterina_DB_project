@@ -1,0 +1,64 @@
+erDiagram
+    DIM_DATE ||--o{ FACT_SALES : "date_key"
+    DIM_CUSTOMER ||--o{ FACT_SALES : "customer_key"
+    DIM_BOOK ||--o{ FACT_SALES : "book_key"
+    DIM_PAYMENT_METHOD |o--o{ FACT_SALES : "payment_method_key"
+    DIM_ORDER_STATUS ||--o{ FACT_SALES : "status_key"
+
+    FACT_SALES {
+        bigint sales_key PK
+        int date_key FK
+        int customer_key FK
+        int book_key FK
+        int payment_method_key FK
+        int status_key FK
+        int order_id "вырожденное измерение"
+        int quantity "мера"
+        numeric unit_price "мера"
+        numeric gross_amount "мера"
+        numeric discount_amount "мера"
+        numeric net_amount "мера"
+    }
+    DIM_DATE {
+        int date_key PK
+        date full_date
+        smallint day
+        smallint month
+        varchar month_name
+        smallint quarter
+        smallint year
+        smallint day_of_week
+        boolean is_weekend
+    }
+    DIM_CUSTOMER {
+        int customer_key PK
+        int customer_id
+        varchar full_name
+        varchar email
+        varchar city
+        varchar age_group
+        date registered_on
+    }
+    DIM_BOOK {
+        int book_key PK
+        int book_id
+        varchar isbn
+        varchar title
+        varchar authors
+        varchar category
+        varchar root_category
+        varchar publisher
+        smallint publish_year
+        varchar price_segment
+    }
+    DIM_PAYMENT_METHOD {
+        int payment_method_key PK
+        varchar method_code
+        varchar method_name
+    }
+    DIM_ORDER_STATUS {
+        int status_key PK
+        varchar status_code
+        varchar status_name
+        boolean is_completed
+    }

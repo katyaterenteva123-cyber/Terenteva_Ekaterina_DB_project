@@ -1,0 +1,46 @@
+                                                                                  QUERY PLAN                                                                                   
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=13.19..336.44 rows=20 width=211) (actual time=0.105..0.521 rows=20 loops=1)
+   Buffers: shared hit=285
+   ->  Nested Loop Left Join  (cost=13.19..25647.09 rows=1586 width=211) (actual time=0.104..0.518 rows=20 loops=1)
+         Buffers: shared hit=285
+         ->  Nested Loop  (cost=12.90..22611.50 rows=1586 width=129) (actual time=0.092..0.387 rows=20 loops=1)
+               Buffers: shared hit=225
+               ->  Nested Loop  (cost=0.88..3496.24 rows=1586 width=81) (actual time=0.064..0.251 rows=20 loops=1)
+                     Buffers: shared hit=145
+                     ->  Nested Loop  (cost=0.58..2728.98 rows=1586 width=66) (actual time=0.052..0.163 rows=20 loops=1)
+                           Buffers: shared hit=85
+                           ->  Index Scan Backward using idx_orders_order_date on orders o  (cost=0.29..1999.84 rows=1586 width=28) (actual time=0.030..0.055 rows=20 loops=1)
+                                 Index Cond: ((order_date >= '2025-12-01'::date) AND (order_date < '2026-01-01'::date))
+                                 Buffers: shared hit=25
+                           ->  Memoize  (cost=0.29..0.51 rows=1 width=46) (actual time=0.005..0.005 rows=1 loops=20)
+                                 Cache Key: o.customer_id
+                                 Cache Mode: logical
+                                 Hits: 0  Misses: 20  Evictions: 0  Overflows: 0  Memory Usage: 3kB
+                                 Buffers: shared hit=60
+                                 ->  Index Scan using customers_pkey on customers c  (cost=0.28..0.50 rows=1 width=46) (actual time=0.004..0.004 rows=1 loops=20)
+                                       Index Cond: (customer_id = o.customer_id)
+                                       Buffers: shared hit=60
+                     ->  Memoize  (cost=0.29..0.54 rows=1 width=23) (actual time=0.004..0.004 rows=1 loops=20)
+                           Cache Key: o.address_id
+                           Cache Mode: logical
+                           Hits: 0  Misses: 20  Evictions: 0  Overflows: 0  Memory Usage: 3kB
+                           Buffers: shared hit=60
+                           ->  Index Scan using addresses_pkey on addresses a  (cost=0.28..0.53 rows=1 width=23) (actual time=0.004..0.004 rows=1 loops=20)
+                                 Index Cond: (address_id = o.address_id)
+                                 Buffers: shared hit=60
+               ->  Aggregate  (cost=12.03..12.04 rows=1 width=48) (actual time=0.006..0.006 rows=1 loops=20)
+                     Filter: (count(*) > 0)
+                     Buffers: shared hit=80
+                     ->  Index Scan using order_items_pkey on order_items oi  (cost=0.42..11.97 rows=3 width=13) (actual time=0.004..0.004 rows=3 loops=20)
+                           Index Cond: (order_id = o.order_id)
+                           Buffers: shared hit=80
+         ->  Index Scan using payments_order_id_key on payments p  (cost=0.29..1.91 rows=1 width=26) (actual time=0.006..0.006 rows=1 loops=20)
+               Index Cond: (order_id = o.order_id)
+               Buffers: shared hit=60
+ Planning:
+   Buffers: shared hit=85 read=13
+ Planning Time: 1.086 ms
+ Execution Time: 0.575 ms
+(42 rows)
+
